@@ -1,46 +1,48 @@
-# 互动摸猫网站复刻教程
+# Build an Interactive Cat-Petting Website
 
-跟着教程做出一个能用鼠标或手指抚摸的猫咪网页。仓库提供完整源码、图片、音频和 Cloudflare Pages 部署步骤。先打开[效果演示](https://gaseoo-ssei.pages.dev/)看看完成后的样子。
+**English** · [한국어](README.ko.md) · [简体中文](README.zh-CN.md)
 
-## 在自己电脑上跑出同一版
+Follow this tutorial to build a page where you can pet a cat with a mouse or your finger. The repository includes the source code, images, audio, and Cloudflare Pages deployment instructions. The [live demo](https://gaseoo-ssei.pages.dev/) shows the finished result.
 
-1. 在 GitHub 点 **Code → Download ZIP**，或用 Git 克隆这个仓库。
-2. 解压后，在包含 `index.html` 的目录里运行下面的命令。Windows 如果用 `py` 启动 Python，可以把 `python3` 换成 `py -3`。
+## Run the same version locally
+
+1. On GitHub, select **Code → Download ZIP**, or clone the repository with Git.
+2. Open a terminal in the folder containing `index.html` and run the command below. On Windows, use `py -3` in place of `python3` if you use the Python launcher.
 
    ```sh
    python3 -m http.server 4173 --bind 127.0.0.1
    ```
 
-3. 打开 [http://127.0.0.1:4173/](http://127.0.0.1:4173/)。网站是静态 HTML、CSS 和 JavaScript，图片与音频都已随仓库提供，不需要安装前端依赖或配置 API 密钥。请通过本地服务器打开，桌面呼噜声需要通过 HTTP 请求加载音频。
-4. 用下面的清单核对页面和正式站。同一套代码与素材会渲染出同一套场景和互动。字体、声音响度和待机动作发生的时机，会随设备与浏览器略有不同。
+3. Open [http://127.0.0.1:4173/](http://127.0.0.1:4173/). The site uses static HTML, CSS, and JavaScript. All images and audio are included, so there are no frontend dependencies or API keys to configure. Use the local server because the desktop purr loads over HTTP.
+4. Use the checklist below to compare your local copy with the live demo. Both use the same scene and interactions. Fonts, playback volume, and the timing of idle actions can vary by device and browser.
 
-| 想检查的效果 | 怎么操作 |
+| Feature | How to try it |
 | --- | --- |
-| 侧卧和正面 | 点右上角 **정면 보기** 或 **옆모습 보기**，猫咪会平滑切换视角。 |
-| 抚摸、迎手与放松 | 用鼠标或手指划过额头或背部。触点附近的毛发会轻微下压，额头会迎手，连续轻摸会慢慢眯眼，停手后缓缓恢复。也可以按 **H** 摸头、按 **Space** 摸背或胸口。 |
-| 尾巴和阴影 | 在侧卧视图里往外拉尾巴，或按 **T**。松开后尾巴会回弹，下方阴影也会跟着动。 |
-| 待机动作 | 停手等几秒，쎄이 会随机慢眨眼、抖耳，侧卧时也会轻摆尾尖。 |
-| 呼噜和喵声 | 点 **골골송** 开声音，滑着摸会听到轻呼噜，轻点一下猫会喵一声，电脑上也可以按 **M**。再次点 **골골송** 关闭声音。 |
-| 白天、夜晚、拍照 | 用 **달빛 / 햇빛** 切换光线。点 **사진 저장** 保存当下画面为 PNG，点 **전체 화면** 放大场景。 |
+| Side and front views | Select **Front view** (**정면 보기**) or **Side view** (**옆모습 보기**) at the top right to switch poses smoothly. |
+| Petting and relaxation | Stroke the forehead or back with your mouse or finger. The fur yields slightly near the contact point, and the cat leans into forehead strokes. Gentle petting makes the cat slowly close its eyes and relax. It opens them again after you stop. Press **H** to pet the head or **Space** to pet the back or chest. |
+| Tail and shadows | In side view, pull the tail outward or press **T**. The tail eases back when released, and its shadow moves with it. |
+| Idle reactions | Wait a few seconds. The cat occasionally blinks slowly or flicks an ear. In side view, it may also move the tip of its tail. |
+| Purr and meow | Select **Purr** (**골골송**) to enable sound. Stroke the cat to hear a soft purr and tap it to hear a short meow. On a keyboard, you can also press **M**. Select **Purr** again to turn sound off. |
+| Lighting, photo, and fullscreen | Switch between **Moonlight** (**달빛**) and **Sunlight** (**햇빛**). Select **Save photo** (**사진 저장**) to download the scene as a PNG or **Fullscreen** (**전체 화면**) to enlarge it. |
 
-## 画面和互动是怎么做的
+## How the scene and interactions work
 
-1. **定猫咪的长相。** 用 [正面参考](reference/ssei-reference-front.png) 锁定脸型、眼睛和橘白花纹，用 [侧卧参考](reference/ssei-reference-resting.jpg) 核对体型和趴姿。
-2. **准备同一只猫的动作帧。** 用图像生成制作正面、侧卧、放松眯眼和抬头迎手的透明 PNG。最关键的是同一视角下锁定相机、构图和光线。眯眼只改眼皮，抬头只改头和颈，爪子和身体留在原位。仓库里已有这些成品帧。复刻当前网站时，直接用它们就能对齐每个动作。
-3. **把素材放进同一间房。** 窗边坐垫是独立背景，猫和抚摸的手由 Canvas 绘制。代码从猫的轮廓投出窗光软影，再在身体、爪子和尾巴贴垫处补接触阴影。背景、猫和交互按钮的绘制顺序在 CSS 中明确指定，避免手机网页视图遮住背景。
-4. **让照片随着手指动。** 程序通过透明度判断是否碰到猫，并在触点附近做局部形变。眯眼和迎手只混合对应部位，尾巴单独伸展和回弹。停手后，动作按各自的速度衰减。待机时则随机插入短动作。
-5. **加声音和手机兼容。** 声音由用户主动开启。iPhone 和 iPad 走原生音频播放路径，桌面版用 Web Audio 调整柔和呼噜的音量。轻点和拖动分开判断，轻点才触发短喵声。
+1. **Choose reference photos.** Use the [front reference](reference/ssei-reference-front.png) to match the cat's face, eyes, and orange-and-white markings. Use the [resting reference](reference/ssei-reference-resting.jpg) for its proportions and pose.
+2. **Create consistent animation frames.** Generate transparent PNGs for the front and side poses, plus relaxed eyes and a head lift for each. Keep the same camera, composition, and light within each view. Change the eyelids for the relaxed expression and the head and neck for the lean-in frame. Keep the body and paws aligned. Use the included frames to reproduce the current animation.
+3. **Assemble the scene.** The window seat is a separate background. Canvas draws the cat and the petting hand. The silhouette supplies the soft window-light shadow, with closer shadows under the body, paws, and tail. CSS places the background, canvas, and controls in an explicit order so the background remains visible in mobile web views.
+4. **Respond to touch.** The canvas checks the image alpha to tell whether the pointer touches the cat and deforms the fur locally. Blinking and leaning blend only the affected regions. The tail stretches and returns separately. Each motion eases out on release, with occasional short idle motions between strokes.
+5. **Add sound for desktop and mobile.** The visitor enables sound explicitly. iPhone and iPad use native media playback. The desktop version uses Web Audio to shape the purr volume. A tap triggers a short meow, while stroking drives the purr.
 
-| 文件或素材 | 用途 |
+| File or asset | Purpose |
 | --- | --- |
-| `index.html`、`style.css` | 韩语界面、按钮、功能说明和响应式布局 |
-| `cat.js` | 绘制、触摸、动画、阴影、音频和 PNG 导出 |
-| `assets/ssei-facing*.png` | 正面默认、眯眼和迎手动作帧 |
-| `assets/ssei-lounging*.png` | 侧卧默认、眯眼和迎手动作帧 |
-| `assets/window-seat.jpg`、`assets/petting-hand.png` | 窗边场景和抚摸的手 |
-| `assets/purr-soft.wav`、`assets/meow.wav` | 轻柔呼噜和短喵声 |
-| `reference/` | 用来对照长相和姿势的参考图，移除了常见的拍摄与编辑元数据 |
+| `index.html`, `style.css` | Korean demo UI, controls, feature notes, and responsive layout |
+| `cat.js` | Drawing, touch input, animation, shadows, audio, and PNG export |
+| `assets/ssei-facing*.png` | Front-view idle, relaxed, and lean-in frames |
+| `assets/ssei-lounging*.png` | Side-view idle, relaxed, and lean-in frames |
+| `assets/window-seat.jpg`, `assets/petting-hand.png` | Window-seat background and petting hand |
+| `assets/purr-soft.wav`, `assets/meow.wav` | Soft purr and short meow |
+| `reference/` | Appearance and pose references with common capture and editing metadata removed |
 
-## 发布自己的版本
+## Deploy your own version
 
-本项目的正式站通过 **Cloudflare Pages Direct Upload** 发布。详见[部署教程](docs/cloudflare-pages.md)，里面有网页上传、命令行更新以及上线后如何验证手机背景和声音。
+The live demo uses **Cloudflare Pages Direct Upload**. The [deployment guide](docs/cloudflare-pages.md) covers browser uploads, command-line updates, and checks for mobile background rendering and sound.

@@ -1,10 +1,12 @@
-# 用 Cloudflare Pages 部署互动摸猫网站
+# Deploy the Cat-Petting Website on Cloudflare Pages
 
-本项目实际使用 Cloudflare Pages 的 **Direct Upload**。先在本地验证静态文件，再上传到独立 Pages 项目的生产分支 `main`。后续修复背景、阴影和手机声音时，仍部署到同一个 Pages 项目和网址。
+**English** · [한국어](cloudflare-pages.ko.md) · [简体中文](cloudflare-pages.zh-CN.md)
 
-## 1. 准备上传文件
+The live demo uses **Cloudflare Pages Direct Upload**. The site was checked locally, uploaded to the dedicated project's production branch, `main`, and then updated in the same project when the mobile background, shadows, and sound were fixed.
 
-先按[本地运行说明](../README.md#在自己电脑上跑出同一版)检查网站。Pages 发布目录的根部需要有这四项：
+## 1. Prepare the upload
+
+Follow the [local setup instructions](../README.md#run-the-same-version-locally) to check your copy. The root of the upload must contain:
 
 ```text
 index.html
@@ -13,45 +15,45 @@ cat.js
 assets/
 ```
 
-如果用 Git 克隆了仓库，可以在项目根目录运行下面的命令，生成一个可直接上传的 ZIP。
+If you cloned the repository with Git, run this from the project root to make an upload-ready ZIP:
 
 ```sh
 git archive --format=zip --output=ssei-pages.zip HEAD index.html style.css cat.js assets
 ```
 
-如果是从 GitHub 下载 ZIP，解压后把上面四项复制到一个新目录，直接上传该目录即可。检查 `index.html` 是否就在上传目录的第一层，并保持 `assets/` 内的文件名和相对位置。参考照片和文档只用于阅读教程，发布包只需要运行文件。凭据、账户编号、登录缓存和本机路径也不属于发布包。
+If you downloaded a ZIP from GitHub, extract it and copy the four entries above into a new folder. You can upload that folder directly. Keep `index.html` at the root and preserve all paths inside `assets/`. The reference photos and guides are for the tutorial. The release package contains only the runtime files, with no credentials, account IDs, login caches, or machine-specific paths.
 
-## 2. 第一次发布
+## 2. Make the first deployment
 
-在自己的 Cloudflare 账户中打开 **Workers & Pages**，从上传静态文件的入口创建 Pages 项目，选择 **Direct Upload**。输入自己的项目名，上传步骤 1 的 ZIP 或目录，然后部署。项目名可用时，生产地址通常是 `https://你的项目名.pages.dev/`。以控制台显示的实际地址为准。
+In your Cloudflare account, open **Workers & Pages**, start a static asset upload, and choose **Direct Upload** for a new Pages project. Give it your own project name, upload the ZIP or folder from step 1, and deploy. An available name usually produces `https://your-project-name.pages.dev/`. Use the actual address shown in the dashboard.
 
-本项目通过 Wrangler 完成同样的 Direct Upload。用自己的 Cloudflare 账户登录，再为一个**新**站点创建项目。将命令中的 `your-ssei-site` 换成自己的项目名。
+The demo used Wrangler for the same Direct Upload workflow. Sign in to your own Cloudflare account and create a **new** project. Replace `your-cat-site` with your project name.
 
 ```sh
 npx wrangler login
-npx wrangler pages project create your-ssei-site --production-branch main
+npx wrangler pages project create your-cat-site --production-branch main
 ```
 
-如果当前版本的 Wrangler 尝试把新项目委派给 Workers，并提示使用 `--force` 才能直接创建 Pages 项目，就只在这次 `pages project create` 后加上 `--force`。本项目首次创建时用过这个参数，后续上传已有 Pages 项目时，无需再加。
+If Wrangler attempts to delegate creation to Workers and suggests `--force` for a direct Pages project, add it to that one `pages project create` command. It was needed for the demo's first project creation. Later uploads to the existing Pages project use the regular deployment command.
 
-## 3. 更新同一个网址
+## 3. Update the same URL
 
-本项目修复手机背景和音频后，都把新版静态文件再次上传到现有项目的 `main`。用控制台时，在项目内新建一次生产部署即可。用 Wrangler 时，先重新生成发布包并解压，然后给 `pages deploy` 传入目录。
+The mobile fixes were published to `main` in the existing project. In the dashboard, start a new production deployment from the project. With Wrangler, rebuild the upload directory and pass it to `pages deploy`:
 
 ```sh
 UPLOAD_DIR="$(mktemp -d)"
 git archive HEAD index.html style.css cat.js assets | tar -xf - -C "$UPLOAD_DIR"
-npx wrangler pages deploy "$UPLOAD_DIR" --project-name your-ssei-site --branch main
+npx wrangler pages deploy "$UPLOAD_DIR" --project-name your-cat-site --branch main
 ```
 
-示例命令打包的是已提交的 `HEAD`，所以先提交希望发布的修改。Wrangler 会返回这次部署的预览地址，日常分享用项目固定的生产地址。
+These commands package the committed files in `HEAD`. Commit the changes you want to publish before running them. Wrangler returns a URL for that particular deployment. Share the project's stable production URL for everyday use.
 
-## 4. 检查别人实际打开的版本
+## 4. Verify the public result
 
-1. 用手机和桌面打开生产地址，确认窗户、坐垫、猫和柔影同时出现。
-2. 切换正面和侧面，再切换月光和日光。
-3. 在手机点 **골골송** 开声音，滑着摸时确认有呼噜，轻点猫时确认有喵声。
-4. 点 **사진 저장**，确认下载的 PNG 里有背景和猫。检查页面底部的韩语说明也能打开。
-5. 手机内置网页视图如果还留着旧页，关闭后重新打开生产地址，再看是否加载了新版本。
+1. Open the production URL on a phone and desktop. Check that the window, seat cushion, cat, and soft shadows all appear.
+2. Switch between front and side views, then between moonlight and sunlight.
+3. On a phone, enable **Purr** (**골골송**). Stroke the cat to hear the purr and tap it to hear the meow.
+4. Select **Save photo** (**사진 저장**) and check that the downloaded PNG includes the background and cat. Check that the Korean feature notes are visible below the scene.
+5. If an in-app browser still shows an old copy, close the old page, reopen the production URL, and confirm you are seeing the latest version.
 
-[Cloudflare Pages Direct Upload 官方文档](https://developers.cloudflare.com/pages/get-started/direct-upload/)
+[Cloudflare Pages Direct Upload documentation](https://developers.cloudflare.com/pages/get-started/direct-upload/)
