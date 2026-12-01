@@ -1,4 +1,4 @@
-# 用 Cloudflare Pages 部署 쎄이 쓰다듬기
+# 用 Cloudflare Pages 部署互动摸猫网站
 
 本项目实际使用 Cloudflare Pages 的 **Direct Upload**。先在本地验证静态文件，再上传到独立 Pages 项目的生产分支 `main`。后续修复背景、阴影和手机声音时，仍部署到同一个 Pages 项目和网址。
 
